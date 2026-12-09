@@ -77,5 +77,13 @@ const login = async (req, res) => {
         res.status(error.status || 500).json({ error: error.message || "Internal server error" })
     }
 }
+const logout = async (req, res) => {
+    try {
+        res.clearCookie("token");
+        res.status(200).json({ message: "Logout Successfull" })
+    } catch (error) {
+        res.status(error.status || 500).json({ error: error.message || "Internal server error" })
+    }
+}
 
-module.exports = { register, login }
+module.exports = { register, login, logout }
