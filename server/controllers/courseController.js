@@ -76,4 +76,29 @@ const courseDetails = async (req, res) => {
     }
 };
 
-module.exports = { create, listCourses, courseDetails };
+const courseUpdate = async (req, res) => {
+    try {
+        const { courseId } = req.params;
+        const { title, description, duration, price } = req.body;
+        const isCourseExist = await courseDb.findById(courseId);
+        let imageUrl;
+        if (!isCourseExist) {
+            return res.status(401).json({
+                error: "The course does not found."
+            })
+        }
+        if (req.file) {
+            const cloudinaryPath = await uploadToCloudinary(req.file.path);
+            imageUrl = cloudinaryPath;
+        }
+        const updatedCourse = await courseDb.findByIdAndUpdate(courseId, { title, description, duration, price, image: imageUrl }, { new: true });
+        return res.status(200).json({ message: "Course Updated", updatedCourse });
+    } catch (error) {
+        console.log(error);
+        return res.status(error.status || 500).json({
+            message: error.message || "Internal server error",
+        });
+    }
+}
+
+module.exports = { create, listCourses, courseDetails, courseUpdate };
