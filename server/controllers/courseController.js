@@ -101,4 +101,25 @@ const courseUpdate = async (req, res) => {
     }
 }
 
-module.exports = { create, listCourses, courseDetails, courseUpdate };
+const deleteCourse = async (req, res) => {
+    try {
+        const { courseId } = req.params;
+        const courseDelete = await courseDb.findByIdAndDelete(courseId);
+        if (!courseDelete) {
+            return res.status(400).json({
+                error: "No course found!"
+            })
+        }
+        return res.status(200).json({
+            message: "Course deleted Successfully"
+        })
+    } catch (error) {
+        console.log(error);
+        return res.status(error.status || 500).json({
+            message: error.message || "Internal server error",
+        });
+    }
+
+}
+
+module.exports = { create, listCourses, courseDetails, courseUpdate, deleteCourse };
