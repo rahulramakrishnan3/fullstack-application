@@ -2,6 +2,13 @@ const adminDb = require('../Models/adminModel');
 const { hashPassword, comparePassword } = require('../utilites/passwordUtilities');
 const { createToken } = require("../utilites/generateToken");
 
+const cookieOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 3 * 24 * 60 * 60 * 1000,
+};
+
 const register = async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -12,7 +19,7 @@ const register = async (req, res) => {
         }
         const adminAlreadyExist = await adminDb.findOne({ email });
         if (adminAlreadyExist) {
-            return res.status(200).json({
+            return res.status(409).json({
                 message: "Admin already exist."
             })
         }
@@ -22,8 +29,10 @@ const register = async (req, res) => {
         })
         const saved = await newAdmin.save();
         if (saved) {
-            res.status(200).json({
-                message: "Admin created succesfully", saved
+            const admin = saved.toObject();
+            delete admin.password;
+            res.status(201).json({
+                message: "Admin created succesfully", admin
             })
         }
     } catch (error) {
@@ -51,17 +60,23 @@ const login = async (req, res) => {
             })
         }
         const token = createToken(isAdminExist._id, 'admin');
-        res.cookie("admin_token", token);
+        res.cookie("admin_token", token, cookieOptions);
 
-        return res.status(200).json({ message: "Admin login successful", isAdminExist })
+        const admin = isAdminExist.toObject();
+        delete admin.password;
+        return res.status(200).json({ message: "Admin login successful", admin })
 
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message || "Internal server error" })
     }
 }
-const logout = async = (req, res) => {
+const logout = async (req, res) => {
     try {
-        res.clearCookie("admin_token");
+        res.clearCookie("admin_token", {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+        });
         res.status(200).json({ message: "Logout Successfull" })
     } catch (error) {
         res.status(error.status || 500).json({ error: error.message || "Internal server error" })

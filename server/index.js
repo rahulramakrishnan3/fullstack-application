@@ -9,14 +9,25 @@ const cookieParser = require('cookie-parser');
 const app = express();
 app.use(express.json());
 app.use(cookieParser())
-mongoose.connect(process.env.MONGO_URL).then((res) => {
-    console.log("MongoDb connected Sucessfully...");
+app.use(cors({
+    origin: process.env.CLIENT_URL || true,
+    credentials: true,
+}));
 
-}).catch((err) => { console.log(err) });
+app.use("/api", apiRouter);
 
-app.use("/api", apiRouter)
+const startServer = async () => {
+    try {
+        await mongoose.connect(process.env.MONGO_URL);
+        console.log("MongoDb connected Sucessfully...");
 
-app.listen(process.env.PORT, () => {
-    console.log(`server starts on port ${process.env.PORT}`);
+        app.listen(process.env.PORT, () => {
+            console.log(`server starts on port ${process.env.PORT}`);
+        });
+    } catch (error) {
+        console.error("Database connection failed:", error);
+        process.exit(1);
+    }
+};
 
-})
+startServer();
