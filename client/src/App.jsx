@@ -1,11 +1,9 @@
+import { RouterProvider } from "react-router";
 import "./App.css";
+import { router } from "./routes/router";
 
 function App() {
-  return (
-    <div>
-      <h1 class="text-3xl font-bold underline">Hello world</h1>
-    </div>
-  );
+  return <RouterProvider router={router}></RouterProvider>;
 }
 
 export default App;
